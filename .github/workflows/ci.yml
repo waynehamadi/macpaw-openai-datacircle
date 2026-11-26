@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift build
+      - name: swift test (the live calls too)
+        run: swift test
+        env:
+          DATACIRCLE_LIVE: "1"
+      - name: Build for iOS
+        if: runner.os == 'macOS'
+        run: xcodebuild build -scheme DatacircleOpenAI -destination 'generic/platform=iOS Simulator' -quiet
